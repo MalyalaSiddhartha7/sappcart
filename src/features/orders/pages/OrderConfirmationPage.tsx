@@ -1,0 +1,12 @@
+import { ArrowRight, Check, PackageCheck } from 'lucide-react'
+import { Link, useParams } from 'react-router-dom'
+import { useAppSelector } from '../../../app/hooks'
+import { formatPaise } from '../../cart/model/cartCalculations'
+import { ProductImage } from '../../../shared/components/ProductImage'
+
+export function OrderConfirmationPage() {
+  const { orderId } = useParams()
+  const order = useAppSelector((state) => state.orders.orders.find((entry) => entry.id === orderId))
+  if (!order) return <main className="commerce-page"><div className="commerce-empty"><span><PackageCheck /></span><h2>We couldn’t find that order.</h2><p>It may have been removed from this browser.</p><Link className="button button-dark" to="/orders">View order history</Link></div></main>
+  return <main className="confirmation-page"><div className="confirmation-mark"><Check size={28} /></div><p className="eyebrow">ALL SET, {order.shippingAddress.fullName.split(' ')[0].toUpperCase()}</p><h1>Your order is<br /><em>on its way.</em></h1><p className="confirmation-lede">Thank you for finding your feel-good things with SappCart.</p><section className="confirmation-card"><div className="confirmation-order-id"><span>ORDER CONFIRMATION</span><strong>{order.id}</strong></div><div className="confirmation-card-row"><span>Placed on</span><strong>{new Date(order.orderDate).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</strong></div><div className="confirmation-card-row"><span>Payment</span><strong className="paid-status"><Check size={14} /> Successful</strong></div><div className="confirmation-card-row"><span>Delivering to</span><strong>{order.shippingAddress.fullName}<small>{order.shippingAddress.address}, {order.shippingAddress.city}, {order.shippingAddress.state} {order.shippingAddress.pinCode}</small></strong></div><div className="confirmation-card-row total-row"><span>Order total</span><strong>{formatPaise(order.totalPaise)}</strong></div><div className="confirmation-products">{order.items.map((item) => <div key={item.productId}><ProductImage src={item.thumbnail} alt="" loading="lazy" decoding="async" /><span>{item.title} <small>× {item.quantity}</small></span><b>{formatPaise(item.unitPricePaise * item.quantity)}</b></div>)}</div></section><div className="confirmation-actions"><Link className="button button-dark" to="/orders">View order history <ArrowRight size={16} /></Link><Link className="confirmation-shop-link" to="/products">Continue exploring <ArrowRight size={14} /></Link></div></main>
+}
